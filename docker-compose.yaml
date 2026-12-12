@@ -28,7 +28,7 @@ services:
     networks:
       - monitor-net
 
-prometheus:
+  prometheus:
     container_name: prometheus
     image: prom/prometheus:latest
     command:
@@ -64,15 +64,15 @@ prometheus:
     restart: unless-stopped
     networks:
       - monitor-net
-      
+
   grafana:
     container_name: grafana
     image: grafana/grafana:latest
     ports:
       - "3000:3000"
     environment:
-    - GF_SECURITY_ADMIN_USER=${GRAFANA_USER}
-    - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD}
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_USER}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD}
     volumes:
       - 'grafana-data:/var/lib/grafana'
     depends_on:
