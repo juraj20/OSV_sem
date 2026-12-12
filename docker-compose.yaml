@@ -28,14 +28,14 @@ services:
     networks:
       - monitor-net
 
-  prometheus:
+prometheus:
     container_name: prometheus
     image: prom/prometheus:latest
     command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--config.file=/etc/prometheus/prometheus.yaml'
       - '--storage.tsdb.retention.time=7d'
     volumes:
-      - './prometheus/prometheus.yml:/etc/prometheus/prometheus.yml'
+      - './prometheus/prometheus.yaml:/etc/prometheus/prometheus.yaml'
       - 'prometheus-data:/prometheus'
     restart: unless-stopped
     networks:
@@ -46,7 +46,7 @@ services:
     image: grafana/loki:latest
     command: -config.file=/etc/loki/local-config.yaml
     volumes:
-      - './loki/loki-config.yml:/etc/loki/local-config.yaml'
+      - './loki/loki.yaml:/etc/loki/local-config.yaml'
       - 'loki-data:/loki'
     restart: unless-stopped
     networks:
@@ -55,16 +55,16 @@ services:
   promtail:
     container_name: promtail
     image: grafana/promtail:latest
-    command: -config.file=/etc/promtail/config.yml
+    command: -config.file=/etc/promtail/config.yaml
     volumes:
-      - './promtail/promtail-config.yml:/etc/promtail/config.yml'
+      - './promtail/promtail.yaml:/etc/promtail/config.yaml'
       - '/var/log:/var/log:ro'
       - '/var/lib/docker/containers:/var/lib/docker/containers:ro'
       - '/var/run/docker.sock:/var/run/docker.sock:ro'
     restart: unless-stopped
     networks:
       - monitor-net
-
+      
   grafana:
     container_name: grafana
     image: grafana/grafana:latest
