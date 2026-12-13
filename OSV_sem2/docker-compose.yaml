@@ -8,7 +8,45 @@ services:
       - "8080:80/tcp"
     environment:
       TZ: 'Europe/Bratislava'
-      WEBPASSWORD: '${PIHOLE_PASSWORD}' FTLCONF_LOCAL_IPV4: '0.0.0.0' mem_limit: 100m volumes: - './etc-pihole:/etc/pihole' - './etc-dnsmasq.d:/etc/dnsmasq.d' restart: unless-stopped    uptime-kuma: container_name: uptime-kuma image: louislam/uptime-kuma:1 ports: - "3001:3001" mem_limit: 120m volumes: - './uptime-kuma-data:/app/data' restart: unless-stopped    filebrowser: container_name: filebrowser image: filebrowser/filebrowser:latest ports: - "8085:80" mem_limit: 80m volumes: - './cloud-files:/srv' - './filebrowser.db:/database/filebrowser.db' restart: unless-stopped    node-exporter: container_name: node-exporter image: prom/node-exporter:latest ports: - "9100:9100" command: - '--path.procfs=/host/proc' - '--path.rootfs=/rootfs' - '--path.sysfs=/host/sys' - '--collector.filesystem.mount-points-exclude=^/(sys\vert{}proc\vert{}dev\vert{}host\vert{}etc)($$|/)'
+      WEBPASSWORD: '${PIHOLE_PASSWORD}'
+      FTLCONF_LOCAL_IPV4: '0.0.0.0'
+    mem_limit: 100m
+    volumes:
+      - './etc-pihole:/etc/pihole'
+      - './etc-dnsmasq.d:/etc/dnsmasq.d'
+    restart: unless-stopped
+
+  uptime-kuma:
+    container_name: uptime-kuma
+    image: louislam/uptime-kuma:1
+    ports:
+      - "3001:3001"
+    mem_limit: 120m
+    volumes:
+      - './uptime-kuma-data:/app/data'
+    restart: unless-stopped
+
+  filebrowser:
+    container_name: filebrowser
+    image: filebrowser/filebrowser:latest
+    ports:
+      - "8085:80"
+    mem_limit: 80m
+    volumes:
+      - './cloud-files:/srv'
+      - './filebrowser.db:/database/filebrowser.db'
+    restart: unless-stopped
+
+  node-exporter:
+    container_name: node-exporter
+    image: prom/node-exporter:latest
+    ports:
+      - "9100:9100"
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
     mem_limit: 40m
     volumes:
       - '/proc:/host/proc:ro'
