@@ -1,4 +1,22 @@
+# Citlivé premenné a heslá
 .env
-etc-pihole/
-etc-dnsmasq.d/
-uptime-kuma-data/
+**/.env
+
+# Dátové priečinky Pi-hole (VPS 2)
+**/etc-pihole/
+**/etc-dnsmasq.d/
+
+# Dátové priečinky Uptime Kuma a FileBrowser (VPS 2)
+**/uptime-kuma-data/
+**/cloud-files/
+**/*.db
+
+# Dátové priečinky monitoringu (ak by boli bind-mountnuté)
+**/prometheus-data/
+**/loki-data/
+**/grafana-data/
+
+# Systémové a editorové súbory
+.DS_Store
+Thumbs.db
+.vscode/

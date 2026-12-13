@@ -1,29 +1,17 @@
 services:
-  pihole:
-    container_name: pihole
-    image: pihole/pihole:latest
-    ports:
-      - "53:53/tcp"
-      - "53:53/udp"
-      - "8080:80/tcp"
-    environment:
-      TZ: 'Europe/Bratislava'
-      WEBPASSWORD: '${PIHOLE_PASSWORD}'
-      FTLCONF_LOCAL_IPV4: '0.0.0.0'
+  node-exporter:
+    container_name: node-exporter
+    image: prom/node-exporter:latest
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    mem_limit: 40m
     volumes:
-      - './etc-pihole:/etc/pihole'
-      - './etc-dnsmasq.d:/etc/dnsmasq.d'
-    restart: unless-stopped
-    networks:
-      - monitor-net
-
-  uptime-kuma:
-    container_name: uptime-kuma
-    image: louislam/uptime-kuma:1
-    ports:
-      - "3001:3001"
-    volumes:
-      - './uptime-kuma-data:/app/data'
+      - '/proc:/host/proc:ro'
+      - '/sys:/host/sys:ro'
+      - '/:/rootfs:ro'
     restart: unless-stopped
     networks:
       - monitor-net
@@ -33,7 +21,9 @@ services:
     image: prom/prometheus:latest
     command:
       - '--config.file=/etc/prometheus/prometheus.yaml'
-      - '--storage.tsdb.retention.time=7d'
+      - '--storage.tsdb.retention.time=3d'
+      - '--storage.tsdb.wal-compression'
+    mem_limit: 180m
     volumes:
       - './prometheus/prometheus.yaml:/etc/prometheus/prometheus.yaml'
       - 'prometheus-data:/prometheus'
@@ -44,7 +34,10 @@ services:
   loki:
     container_name: loki
     image: grafana/loki:latest
+    ports:
+      - "3100:3100"
     command: -config.file=/etc/loki/local-config.yaml
+    mem_limit: 180m
     volumes:
       - './loki/loki.yaml:/etc/loki/local-config.yaml'
       - 'loki-data:/loki'
@@ -56,9 +49,9 @@ services:
     container_name: promtail
     image: grafana/promtail:latest
     command: -config.file=/etc/promtail/config.yaml
+    mem_limit: 80m
     volumes:
       - './promtail/promtail.yaml:/etc/promtail/config.yaml'
-      - '/var/log:/var/log:ro'
       - '/var/lib/docker/containers:/var/lib/docker/containers:ro'
       - '/var/run/docker.sock:/var/run/docker.sock:ro'
     restart: unless-stopped
@@ -73,11 +66,15 @@ services:
     environment:
       - GF_SECURITY_ADMIN_USER=${GRAFANA_USER}
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD}
+      - GF_ANALYTICS_REPORTING_ENABLED=false
+      - GF_ANALYTICS_CHECK_FOR_UPDATES=false
+    mem_limit: 220m
     volumes:
       - 'grafana-data:/var/lib/grafana'
     depends_on:
       - prometheus
       - loki
+      - node-exporter
     restart: unless-stopped
     networks:
       - monitor-net
