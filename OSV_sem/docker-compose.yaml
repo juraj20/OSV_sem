@@ -24,6 +24,8 @@ services:
       - '--storage.tsdb.retention.time=3d'
       - '--storage.tsdb.wal-compression'
     mem_limit: 180m
+    ports:
+      - "100.72.191.75:9090:9090"
     volumes:
       - './prometheus/prometheus.yaml:/etc/prometheus/prometheus.yaml'
       - 'prometheus-data:/prometheus'
@@ -35,7 +37,7 @@ services:
     container_name: loki
     image: grafana/loki:latest
     ports:
-      - "3100:3100"
+      - "100.72.191.75:3100:3100"
     command: -config.file=/etc/loki/local-config.yaml
     mem_limit: 180m
     volumes:
@@ -62,13 +64,13 @@ services:
     container_name: grafana
     image: grafana/grafana:latest
     ports:
-      - "3000:3000"
+      - "100.72.191.75:3000:3000"
     environment:
       - GF_SECURITY_ADMIN_USER=${GRAFANA_USER}
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD}
       - GF_ANALYTICS_REPORTING_ENABLED=false
       - GF_ANALYTICS_CHECK_FOR_UPDATES=false
-    mem_limit: 220m
+    mem_limit: 380m
     volumes:
       - 'grafana-data:/var/lib/grafana'
     depends_on:
