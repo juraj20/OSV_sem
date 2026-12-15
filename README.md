@@ -32,19 +32,25 @@ Infraštruktúra je logicky aj výkonovo rozdelená na dva nezávislé uzly s op
 
 ### Štruktúra repozitára
 
+
 ```text
-OSV_sem/
-├── OSV_sem/                    # Konfigurácia VPS 1 (Monitoring Node)
+.
+├── OSV_sem/                        # Konfigurácia pre VPS 1 (Monitoring Node)
 │   ├── docker-compose.yaml
-│   ├── prometheus.yml
-│   └── promtail-config.yaml
-├── OSV_sem2/                   # Konfigurácia VPS 2 (Application Node)
+│   ├── prometheus/
+│   │   └── prometheus.yaml
+│   └── promtail/
+│       └── promtail.yaml
+│   └── loki/
+│       └── loki.yaml
+├── OSV_sem2/                       # Konfigurácia pre VPS 2 (Application Node)
 │   ├── docker-compose.yaml
-│   └── promtail.yaml
-├── docs/                       # Snímky obrazovky z prevádzky
-├── .gitignore                  # Vylúčenie citlivých dát (.env, databázy)
-└── README.md                   # Kompletná dokumentácia projektu
+│   └── promtail/
+│       └── promtail.yaml
+├── .gitignore
+└── README.md
 ```
+
 
 ---
 
@@ -222,7 +228,7 @@ volumes:
   loki-data:
 ```
 
-#### `OSV_sem/prometheus.yml`
+#### `OSV_sem/prometheus/prometheus.yml`
 
 ```yaml
 global:
@@ -247,7 +253,7 @@ scrape_configs:
           instance: 'VPS-2-Applications'
 ```
 
-#### `OSV_sem/promtail-config.yaml`
+#### `OSV_sem/promtail/promtail.yaml`
 
 ```yaml
 server:
@@ -270,6 +276,39 @@ scrape_configs:
         regex: '/(.*)'
         target_label: 'container'
 ```
+
+#### `OSV_sem/loki/loki.yaml`
+
+```yaml
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+
+common:
+  instance_addr: 127.0.0.1
+  path_prefix: /loki
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+
+schema_config:
+  configs:
+    - from: 2024-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+```
+
+
 
 ---
 
@@ -449,4 +488,29 @@ git commit -m "Update service configuration"
 git pull --rebase
 git push
 ```
+---
 
+### 8. Správa služieb, kontrola stavu a logov
+
+Základné príkazy pre prevádzku a diagnostiku v priečinkoch `~/OSV_sem/OSV_sem` (VPS 1) a `~/OSV_sem/OSV_sem2` (VPS 2):
+
+```bash
+# Zobrazenie stavu bežiacich kontajnerov
+docker compose ps
+
+# Sledovanie živých logov všetkých alebo vybranej služby
+docker compose logs -f
+docker compose logs -f pihole
+
+# Kontrola aktuálnej spotreby RAM a CPU
+docker stats --no-stream
+
+# Reštartovanie služieb (napr. po úprave konfigurácie)
+docker compose restart
+
+# Zastavenie a opätovné spustenie celého stacku
+docker compose down
+docker compose up -d
+```
+
+---
