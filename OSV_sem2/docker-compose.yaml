@@ -2,14 +2,13 @@ services:
   pihole:
     container_name: pihole
     image: pihole/pihole:latest
-    ports:
-      - "53:53/tcp"
-      - "53:53/udp"
-      - "8080:80/tcp"
+    network_mode: host
     environment:
       TZ: 'Europe/Bratislava'
       WEBPASSWORD: '${PIHOLE_PASSWORD}'
-      FTLCONF_LOCAL_IPV4: '0.0.0.0'
+      FTLCONF_dns_listeningMode: bind
+      FTLCONF_misc_dnsmasq_lines: listen-address=100.108.54.125;bind-interfaces
+      FTLCONF_webserver_port: 8080
     mem_limit: 100m
     volumes:
       - './etc-pihole:/etc/pihole'
@@ -18,10 +17,10 @@ services:
 
   uptime-kuma:
     container_name: uptime-kuma
-    image: louislam/uptime-kuma:1
+    image: louislam/uptime-kuma:2
     ports:
-      - "3001:3001"
-    mem_limit: 120m
+      - "100.108.54.125:3001:3001"
+    mem_limit: 260m
     volumes:
       - './uptime-kuma-data:/app/data'
     restart: unless-stopped
@@ -30,18 +29,18 @@ services:
     container_name: filebrowser
     image: filebrowser/filebrowser:latest
     ports:
-      - "8085:80"
+      - "100.108.54.125:8085:80"
     mem_limit: 80m
     volumes:
       - './cloud-files:/srv'
-      - './filebrowser.db:/database/filebrowser.db'
+      - './filebrowser-data:/database'
     restart: unless-stopped
 
   node-exporter:
     container_name: node-exporter
     image: prom/node-exporter:latest
     ports:
-      - "9100:9100"
+      - "100.108.54.125:9100:9100"
     command:
       - '--path.procfs=/host/proc'
       - '--path.rootfs=/rootfs'
