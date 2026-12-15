@@ -416,7 +416,7 @@ Po spustení kontajnerov boli jednotlivé služby prepojené cez ich webové roz
   * Importované komunitné dashboardy pre monitoring oboch Linux uzlov naraz (ID **1860** – *Node Exporter Full* a ID **3662** – *Prometheus 2.0 Overview*).
 * **Uptime Kuma (`http://100.108.54.125:3001`):**
   * Vytvorené HTTP(s) a TCP/Ping monitory pre všetky kľúčové služby na oboch serveroch (Grafana, Prometheus, Loki, Pi-hole cez internú bránu `172.18.0.1:8080`, FileBrowser).
-  * Nakonfigurované aktívne upozornenia (*Notifications*) pri nedostupnosti ktorejkoľvek služby.
+  * Nakonfigurované aktívne upozornenia (*Notifications*) cez discord, pri nedostupnosti ktorejkoľvek služby.
 * **Tailscale Admin Console & Pi-hole (`http://100.108.54.125:8080/admin`):**
   * V Tailscale DNS nastavený Pi-hole (`100.108.54.125`) ako globálny nameserver so zapnutým *Override DNS servers* pre klientské zariadenia.
   * V Pi-hole aktivované blocklisty na filtrovanie reklám a sledovacích domén v celej VPN sieti.
